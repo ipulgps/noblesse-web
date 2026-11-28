@@ -383,6 +383,7 @@
 			gold: p.badgeStyle === 'gold',
 			img: p.imagePath,
 			houseTypeId: p.houseTypeId,
+			sitePlan: !!p.cmsKodeLokasi,
 			d: i * 140
 		}))
 	);
@@ -733,7 +734,7 @@
 								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--nb-accent)" stroke-width="1.6"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11Z" /><circle cx="12" cy="10" r="2.5" /></svg>{proj.loc}
 							</div>
 							<h3 style="font-family:var(--nb-head);font-weight:700;font-size:26px;color:var(--nb-navy);margin:0 0 16px;">{proj.name}</h3>
-							<div style="display:flex;align-items:flex-end;justify-content:space-between;border-top:1px solid #eee;padding-top:18px;{proj.houseTypeId != null ? 'margin-bottom:16px;' : ''}">
+							<div style="display:flex;align-items:flex-end;justify-content:space-between;border-top:1px solid #eee;padding-top:18px;{proj.houseTypeId != null || proj.sitePlan ? 'margin-bottom:16px;' : ''}">
 								<div>
 									<div style="font-size:12px;color:#9aa3b5;letter-spacing:.08em;">MULAI DARI</div>
 									<div style="font-family:var(--nb-head);font-size:24px;color:var(--nb-accent);font-weight:700;">{proj.price}</div>
@@ -749,6 +750,16 @@
 									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--nb-accent)" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 4 6 4 9s-1.5 6.4-4 9c-2.5-2.6-4-6-4-9s1.5-6.4 4-9Z" /></svg>
 									Lihat Tour 360°
 								</button>
+							{/if}
+							{#if proj.sitePlan}
+								<a
+									href="/site-plan/{proj.slug}"
+									class="proj-siteplan"
+									style="width:100%;margin-top:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;background:linear-gradient(135deg,var(--nb-accent-l),var(--nb-accent));color:#08152E;border-radius:2px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;transition:all .3s;"
+								>
+									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#08152E" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
+									Lihat Site Plan &amp; Unit Tersedia
+								</a>
 							{/if}
 						</div>
 					</div>

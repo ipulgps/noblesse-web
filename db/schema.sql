@@ -67,6 +67,7 @@ CREATE TABLE IF NOT EXISTS projects (
   image_path    VARCHAR(255) NULL,
   description   TEXT NULL,
   house_type_id INT NULL,
+  cms_kode_lokasi VARCHAR(20) NULL,
   sort_order    INT NOT NULL DEFAULT 0,
   is_active     TINYINT(1) NOT NULL DEFAULT 1,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

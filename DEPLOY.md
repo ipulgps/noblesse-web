@@ -105,11 +105,18 @@ DATABASE_URL="mysql://noblesse:GANTI_PASSWORD_KUAT@127.0.0.1:3306/noblesse"
 SESSION_SECRET="STRING_ACAK_SANGAT_PANJANG_DAN_UNIK"
 ORIGIN="https://noblessegroup.id"
 PORT=3000
+RAJENDRA_CMS_URL="http://127.0.0.1:3000"
 ```
 
 - `ORIGIN` **wajib** untuk adapter-node agar proteksi CSRF & cookie bekerja benar
   di belakang proxy. Isi dengan URL publik (https) situs Anda.
 - `SESSION_SECRET`: buat acak, mis. `openssl rand -hex 32`.
+- `RAJENDRA_CMS_URL`: alamat **internal** CMS Rajendra di server yang sama (isi
+  dengan `PORT` di `.env` CMS, bukan domain publiknya). Dipakai halaman
+  `/site-plan/[slug]`. Kosong / CMS mati → halaman menampilkan "Site plan sedang
+  tidak tersedia" beserta tombol WhatsApp, tanpa error. Di server saat ini website
+  berjalan di port 3003 (`ecosystem.config.cjs`) dan CMS di 3000; cek `PORT` di
+  `.env` CMS bila berbeda.
 
 Amankan agar tidak terbaca user lain:
 
@@ -293,6 +300,25 @@ Pengaturan yang perlu diisi setelah update terakhir:
 
 Bila `maps_embed_url` dibiarkan kosong, section Lokasi menampilkan ilustrasi
 peta (bukan halaman rusak) — jadi aman bila belum sempat diisi.
+
+### Update site plan & unit tersedia (dari CMS Rajendra)
+
+Halaman `/site-plan/[slug]` menampilkan site plan dan unit yang masih tersedia,
+diambil dari CMS Rajendra di server yang sama. Sekali jalan saat update:
+
+1. Migrasi skema (kolom `projects.cms_kode_lokasi`):
+   `mysql -u noblesse -p noblesse < db/migrations/2026-11-28-project-cms-kode-lokasi.sql`
+2. Tambahkan `RAJENDRA_CMS_URL` ke `.env` (lihat langkah 4), lalu build & restart.
+3. Di CMS Rajendra: deploy versi yang punya endpoint `/publik/kavling/...`, tutup
+   `/publik/` di Nginx CMS (lihat `langkah-deploy.md` CMS), unggah & petakan site
+   plan, lalu nyalakan **Kavling → Atur peta → Website Noblesse**.
+4. Di **Admin → Proyek**, isi **Kode Lokasi di CMS Rajendra** (mis. `RR4`) pada
+   proyek terkait. Tombol "Lihat Site Plan & Unit Tersedia" lalu muncul di kartu
+   proyek di beranda.
+
+Data diperbarui dari CMS paling lambat ±1 menit (disimpan sementara di memori).
+Publik hanya melihat Tersedia / Tidak tersedia dan tipe unit — data buyer tidak
+pernah dikirim CMS.
 
 ---
 

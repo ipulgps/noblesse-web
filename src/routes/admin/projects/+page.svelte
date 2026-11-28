@@ -18,6 +18,7 @@
 		imagePath: '',
 		description: '',
 		houseTypeId: null as number | null,
+		cmsKodeLokasi: '',
 		sortOrder: 0,
 		isActive: 1
 	};
@@ -53,6 +54,7 @@
 			imagePath: p.imagePath ?? '',
 			description: p.description ?? '',
 			houseTypeId: p.houseTypeId,
+			cmsKodeLokasi: p.cmsKodeLokasi ?? '',
 			sortOrder: p.sortOrder,
 			isActive: p.isActive
 		};
@@ -142,6 +144,21 @@
 				</select>
 			</div>
 			<div class="adm-field">
+				<label for="p-cms">Kode Lokasi di CMS Rajendra</label>
+				<input
+					id="p-cms"
+					name="cmsKodeLokasi"
+					placeholder="RR4"
+					maxlength="20"
+					style="text-transform:uppercase;"
+					value={editing.cmsKodeLokasi}
+				/>
+				<small style="color:#7a8296;">
+					Isi untuk menampilkan site plan & unit tersedia di /site-plan/{editing.slug || '...'}. Site plan juga harus
+					dinyalakan owner di CMS (Kavling → Atur peta → Website Noblesse). Kosongkan bila tidak ada.
+				</small>
+			</div>
+			<div class="adm-field">
 				<label for="p-sort">Urutan</label>
 				<input id="p-sort" name="sortOrder" type="number" value={editing.sortOrder} />
 			</div>
@@ -206,6 +223,9 @@
 						<td>
 							<div style="font-weight:600;color:#0a1f44;">{p.name}</div>
 							<div style="font-size:12px;color:#9aa3b5;">/tur-virtual/{p.slug}</div>
+							{#if p.cmsKodeLokasi}
+								<div style="font-size:12px;color:#9aa3b5;">/site-plan/{p.slug} · CMS {p.cmsKodeLokasi}</div>
+							{/if}
 						</td>
 						<td>{p.location}</td>
 						<td>{p.priceLabel}</td>

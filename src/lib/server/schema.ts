@@ -81,6 +81,9 @@ export const projects = mysqlTable('projects', {
 	description: text('description'),
 	// Desain rumah yang dipakai proyek ini (relasi ke house_types.id, tanpa FK constraint mengikuti pola tabel lain di file ini)
 	houseTypeId: int('house_type_id'),
+	// Kode lokasi di CMS Rajendra (mis. RR4). Diisi → halaman /site-plan/[slug] aktif
+	// dan mengambil unit tersedia dari CMS (lihat kavling-cms.ts). NULL = tanpa site plan.
+	cmsKodeLokasi: varchar('cms_kode_lokasi', { length: 20 }),
 	sortOrder: int('sort_order').notNull().default(0),
 	isActive: tinyint('is_active').notNull().default(1),
 	createdAt,

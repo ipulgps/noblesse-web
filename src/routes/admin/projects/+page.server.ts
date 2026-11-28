@@ -32,9 +32,13 @@ function parse(form: FormData) {
 	const description = str(form.get('description'), 2000) || null;
 	const houseTypeIdRaw = String(form.get('houseTypeId') ?? '');
 	const houseTypeId = houseTypeIdRaw ? intOf(form.get('houseTypeId')) : null;
+	const cmsKodeLokasi =
+		str(form.get('cmsKodeLokasi'), 20)
+			.toUpperCase()
+			.replace(/[^A-Z0-9_-]/g, '') || null;
 	const sortOrder = intOf(form.get('sortOrder'), 0);
 	const isActive = form.get('isActive') ? 1 : 0;
-	return { name, slug, location, priceLabel, badge, badgeStyle, imagePath, description, houseTypeId, sortOrder, isActive };
+	return { name, slug, location, priceLabel, badge, badgeStyle, imagePath, description, houseTypeId, cmsKodeLokasi, sortOrder, isActive };
 }
 
 export const actions: Actions = {
