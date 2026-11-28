@@ -45,6 +45,9 @@
 							<div style="display:flex;align-items:center;gap:10px;">
 								<span class="adm-mono">{initials(l.name)}</span>
 								<span style="font-weight:600;color:#0a1f44;">{l.name}</span>
+								{#if l.source === 'site_plan'}
+									<span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:#fbf3e2;color:#7a5a18;white-space:nowrap;">Site plan</span>
+								{/if}
 							</div>
 						</td>
 						<td><a href={'https://wa.me/' + l.whatsapp.replace(/\D/g, '')} target="_blank" rel="noopener" style="color:#1c7c4a;">{l.whatsapp}</a></td>

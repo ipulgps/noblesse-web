@@ -184,6 +184,10 @@
 	function pilih(id: string, kamera = true) {
 		const u = byId.get(id);
 		if (!u) return;
+		if (pilihId !== id) {
+			bukaForm = false;
+			galatForm = '';
+		}
 		pilihId = id;
 		petunjukHilang = true;
 		efekKe++;
@@ -212,6 +216,48 @@
 	const pesanWA = (u: Unit) =>
 		`Halo Noblesse Property, saya tertarik dengan unit Blok ${u.blok} No. ${nomorTampil(u.nomor)} (${u.tipe}) di ${data.project.name}. Apakah unit ini masih tersedia?`;
 	const linkWA = (teks: string) => `https://wa.me/${data.wa.nomor}?text=${encodeURIComponent(teks)}`;
+
+	// --- "Minta dihubungi": opsional, untuk pengunjung yang lebih suka ditelepon/di-chat duluan.
+	// Tercatat sebagai lead (sumber: site plan) lengkap dengan unit yang dipilih.
+	let bukaForm = $state(false);
+	let formNama = $state('');
+	let formWa = $state('');
+	let formJebakan = $state('');
+	let mengirim = $state(false);
+	let galatForm = $state('');
+	let terkirim = $state<{ id: string; nama: string } | null>(null);
+	async function mintaDihubungi(e: SubmitEvent, u: Unit) {
+		e.preventDefault();
+		if (mengirim) return;
+		galatForm = '';
+		mengirim = true;
+		try {
+			const res = await fetch('/api/leads', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({
+					name: formNama,
+					whatsapp: formWa,
+					interestedType: `${data.project.name} · Blok ${u.blok} No. ${nomorTampil(u.nomor)} (${u.tipe})`,
+					message: `Minta dihubungi dari halaman site plan untuk unit ${u.kode}.`,
+					source: 'site_plan',
+					website: formJebakan
+				})
+			});
+			if (!res.ok) {
+				const body = await res.json().catch(() => ({}));
+				throw new Error(body.message || 'Gagal mengirim. Coba lagi.');
+			}
+			terkirim = { id: u.id, nama: formNama.trim() };
+			formNama = '';
+			formWa = '';
+			bukaForm = false;
+		} catch (err) {
+			galatForm = err instanceof Error ? err.message : 'Gagal mengirim. Coba lagi.';
+		} finally {
+			mengirim = false;
+		}
+	}
 	const waUmum = $derived(linkWA(`Halo Noblesse Property, saya ingin bertanya tentang unit di ${data.project.name}.`));
 
 	// --- cari ---
@@ -519,6 +565,30 @@
 									</a>
 									<div class="pesan-wa">Pesan otomatis: <b>“{pesanWA(u)}”</b></div>
 									{#if data.wa.tampil}<div class="no-wa">WhatsApp marketing: <span>{data.wa.tampil}</span></div>{/if}
+
+									<div class="hubungi">
+										{#if terkirim?.id === u.id}
+											<div class="terkirim" role="status">
+												Terima kasih{terkirim.nama ? `, ${terkirim.nama}` : ''}. Tim kami akan menghubungi Anda tentang unit {u.kode}.
+											</div>
+										{:else if !bukaForm}
+											<button class="tautan" onclick={() => (bukaForm = true)}>Lebih suka dihubungi? Tinggalkan nomor Anda</button>
+										{:else}
+											<form class="form-hubungi" onsubmit={(e) => mintaDihubungi(e, u)}>
+												<div class="form-judul">Minta dihubungi tentang unit {u.kode}</div>
+												<label for="hub-nama">Nama</label>
+												<input id="hub-nama" bind:value={formNama} required maxlength="160" autocomplete="name" />
+												<label for="hub-wa">Nomor WhatsApp</label>
+												<input id="hub-wa" bind:value={formWa} required maxlength="40" inputmode="tel" autocomplete="tel" placeholder="08xx-xxxx-xxxx" />
+												<input class="jebakan" tabindex="-1" autocomplete="off" aria-hidden="true" bind:value={formJebakan} />
+												{#if galatForm}<div class="galat" role="alert">{galatForm}</div>{/if}
+												<div class="form-aksi">
+													<button type="submit" class="kirim" disabled={mengirim}>{mengirim ? 'Mengirim…' : 'Minta dihubungi'}</button>
+													<button type="button" class="tautan" onclick={() => (bukaForm = false)}>Batal</button>
+												</div>
+											</form>
+										{/if}
+									</div>
 								{:else}
 									<div class="saran">
 										<p>Unit ini sudah tidak tersedia. Unit terdekat yang masih bisa Anda pilih:</p>
@@ -1528,6 +1598,92 @@
 	}
 	.saran {
 		margin-top: 16px;
+	}
+	.hubungi {
+		margin-top: 16px;
+		padding-top: 14px;
+		border-top: 1px solid var(--line-soft);
+	}
+	.tautan {
+		border: 0;
+		background: none;
+		padding: 0;
+		font-size: 13px !important;
+		color: var(--gold-l) !important;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.form-hubungi {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.form-judul {
+		font-size: 13.5px;
+		font-weight: 600;
+		margin-bottom: 4px;
+	}
+	.form-hubungi label {
+		font-size: 12px;
+		color: var(--muted);
+		margin-top: 4px;
+	}
+	.form-hubungi input {
+		height: 40px;
+		padding: 0 12px;
+		border-radius: 10px;
+		border: 1px solid var(--line);
+		background: rgba(6, 14, 34, 0.7);
+		color: var(--ink);
+		font: inherit;
+		font-size: 14px;
+	}
+	.form-hubungi input:focus {
+		outline: none;
+		border-color: var(--gold);
+		box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+	}
+	.form-hubungi .jebakan {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+	}
+	.form-aksi {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		margin-top: 8px;
+	}
+	.kirim {
+		height: 40px;
+		padding: 0 18px;
+		border-radius: 10px;
+		border: 1px solid var(--gold);
+		background: rgba(212, 175, 55, 0.12);
+		color: var(--gold-l) !important;
+		font-weight: 600;
+		font-size: 13.5px !important;
+	}
+	.kirim:hover:not(:disabled) {
+		background: var(--gold);
+		color: var(--navy-800) !important;
+	}
+	.kirim:disabled {
+		opacity: 0.6;
+	}
+	.galat {
+		font-size: 12.5px;
+		color: #f97066;
+	}
+	.terkirim {
+		padding: 10px 12px;
+		border-radius: 10px;
+		background: rgba(37, 211, 102, 0.1);
+		border: 1px solid rgba(37, 211, 102, 0.35);
+		font-size: 13px;
+		color: #bff0d3;
 	}
 	.saran p {
 		font-size: 13px;

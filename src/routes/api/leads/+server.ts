@@ -36,6 +36,8 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	const whatsapp = clean(body.whatsapp, MAX.whatsapp);
 	const interestedType = clean(body.interestedType, MAX.interestedType) || null;
 	const message = clean(body.message, MAX.message) || null;
+	// Asal lead: hanya nilai yang dikenal; selain itu dianggap form beranda.
+	const source = body.source === 'site_plan' ? 'site_plan' : 'website_form';
 
 	// Validasi minimal: nama & whatsapp wajib.
 	if (!name) throw error(422, 'Nama wajib diisi.');
@@ -48,7 +50,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		whatsapp,
 		interestedType,
 		message,
-		source: 'website_form',
+		source,
 		status: 'baru'
 	});
 
